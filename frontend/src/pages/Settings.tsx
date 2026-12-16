@@ -47,7 +47,9 @@ export default function SettingsPage() {
             <CardHeader><CardTitle>Bulk scanning</CardTitle><CardDescription>Locked until a small test batch of up to {s.small_batch_limit} domains succeeds.</CardDescription></CardHeader>
             <CardContent className="flex items-center justify-between gap-3">
               {s.bulk_scan_unlocked ? <Badge variant="success"><Unlock />Unlocked</Badge> : <Badge variant="warning"><Lock />Locked</Badge>}
-              {s.bulk_scan_unlocked && <Button variant="outline" size="sm" onClick={() => toggle.mutate(false)}>Lock again</Button>}
+              {s.bulk_scan_unlocked
+                ? <Button variant="outline" size="sm" onClick={() => toggle.mutate(false)}><Lock />Lock again</Button>
+                : <Button size="sm" onClick={() => toggle.mutate(true)}><Unlock />Unlock bulk scanning</Button>}
             </CardContent>
           </Card>
           <Card>
