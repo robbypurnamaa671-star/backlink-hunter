@@ -208,13 +208,14 @@ async def scan_domain(
     fetched_pages: dict[str, PageInfo] = {home_res.final_url: home}
     statuses: list[int] = [home_res.status]
 
-    async def get_page(url: str) -> tuple[Optional[PageInfo], Optional[int]]:
+    async def get_page(url: str, probe: bool = False) -> tuple[Optional[PageInfo], Optional[int]]:
+        """Fetch one page within the budget. Probes of guessed URLs don't count towards error stats."""
         nonlocal budget
         if budget <= 0:
             return None, None
         budget -= 1
         res = await fetcher.fetch(url)
-        if res.status is not None:
+        if res.status is not None and not probe:
             statuses.append(res.status)
         if not res.ok or not res.is_html:
             return None, res.status
@@ -233,12 +234,13 @@ async def scan_domain(
     # Opportunity candidates from homepage, key pages and sitemap URLs
     all_links = [l for p in out.pages for l in p.internal_links]
     candidates = find_candidates(all_links, sitemap.page_urls)
+    linked_urls = {l.url for l in all_links}
     verifications: list[Verification] = []
     checked: set[str] = set()
     for url, cscore in candidates:
         if budget <= 1:
             break
-        page, status = await get_page(url)
+        page, status = await get_page(url, probe=url not in linked_urls)
         checked.add(url)
         if page is None:
             continue
@@ -250,7 +252,7 @@ async def scan_domain(
             url = urljoin(base + "/", path)
             if url in checked or budget <= 1:
                 continue
-            page, status = await get_page(url)
+            page, status = await get_page(url, probe=True)
             if page is None:
                 continue
             v = verify_page(page, status, 6)
