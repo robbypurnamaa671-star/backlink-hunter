@@ -1,0 +1,11 @@
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*.db
+data/*.db-*
+data/cache/
+backend/.env
+frontend/node_modules/
+frontend/dist/
+.DS_Store
